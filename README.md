@@ -1,5 +1,7 @@
 # Zero Voice Assistant for Cardputer Zero
 
+<img src="zero_voice_100.png" alt="Zero Voice Assistant icon" width="100">
+
 M5Stack Cardputer Zeroで、音声でMuse Ember 1.1と会話するための非公式アプリです。Meta、M5Stack、AQUESTとは関係ありません。
 
 SPACEキーを長押しして話し、離すと録音がMeta Model APIへ送られます。Emberが音声の聞き取りと返答生成を行い、返答はCardputer Zero上のAquesTalk Piで読み上げられます。
