@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Muse voice app for Cardputer Zero (APPLaunch). Self-contained:
+"""Zero Voice Assistant for Cardputer Zero (APPLaunch). Self-contained:
 record -> Ember 1.1 (audio input, transcription+reply in one call)
--> AquesTalk Pi TTS -> play. API key from ~/.config/muse-voice/env.
+-> AquesTalk Pi TTS -> play. API key from ~/.config/zero-voice/env.
 
 Keys: SPACE long-press = record (only way), ESC = exit (only way;
 cancels playback while playing), 4 = next history entry (cycles),
@@ -16,10 +16,10 @@ DEV = "/dev/input/cardputer-zero-internal"
 FB = "/dev/fb0"
 W, H = 320, 170
 ENV = dict(os.environ, XDG_RUNTIME_DIR=f"/run/user/{os.getuid()}")
-HIST = os.path.expanduser("~/muse-voice/history.log")
-HIST_DIR = os.path.expanduser("~/muse-voice/history")
-AQUESTALK = os.path.expanduser("~/muse-voice/aquestalkpi/bin64/AquesTalkPi")
-ENV_FILE = os.path.expanduser("~/.config/muse-voice/env")
+HIST = os.path.expanduser("~/zero-voice/history.log")
+HIST_DIR = os.path.expanduser("~/zero-voice/history")
+AQUESTALK = os.path.expanduser("~/zero-voice/aquestalkpi/bin64/AquesTalkPi")
+ENV_FILE = os.path.expanduser("~/.config/zero-voice/env")
 LINES_VISIBLE = 4
 
 KEY = {"ESC": 1, "4": 5, "5": 6, "6": 7, "7": 8, "8": 9, "SPACE": 57,
@@ -80,7 +80,7 @@ def draw(state, exchange=None, recording=False, scroll=0, thinking=False):
         d.text(((W - tw) / 2, 55), "Thinking...", font=F_BIG, fill=(255, 255, 255))
         d.text((W // 2 - 55, 100), "考えています", font=F_BODY, fill=(200, 220, 255))
     else:
-        d.text((10, 6), "Muse", font=F_TITLE, fill=(240, 240, 245))
+        d.text((10, 6), "Zero Voice", font=F_TITLE, fill=(240, 240, 245))
         d.text((90, 10), state, font=F_BODY, fill=(140, 200, 255))
         y = 36
         if exchange:
@@ -169,7 +169,7 @@ def ask_ember(wav_path):
         "tools": [{"type": "web_search", "search_context_size": "low"}],
         "input": [
             {"role": "system", "content":
-             f"あなたは{config('ASSISTANT_NAME', 'Muse')}。"
+             f"あなたは{config('ASSISTANT_NAME', 'アシスタント')}。"
              f"{config('USER_NAME', '利用者')}の音声アシスタント。"
              "音声入力を聞き取り、まず1行目に「聞き取り:」に続けて発話の文字起こし、"
              "2行目以降に返答を書く。返答は音声で読み上げるので短く1〜3文、日本語。"
@@ -372,7 +372,7 @@ if __name__ == "__main__":
         main()
     except Exception:
         import traceback
-        with open(os.path.expanduser("~/muse-voice/app_error.log"), "a") as fh:
+        with open(os.path.expanduser("~/zero-voice/app_error.log"), "a") as fh:
             fh.write(time.strftime("%Y-%m-%d %H:%M:%S\n"))
             traceback.print_exc(file=fh)
         raise

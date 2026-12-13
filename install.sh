@@ -1,14 +1,22 @@
 #!/bin/sh
 set -eu
 
-APP_DIR="$HOME/muse-voice"
-CONFIG_DIR="$HOME/.config/muse-voice"
+APP_DIR="$HOME/zero-voice"
+CONFIG_DIR="$HOME/.config/zero-voice"
 AQUESTALK_URL="https://www.a-quest.com/archive/package/aquestalkpi-20220207.tgz"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 mkdir -p "$APP_DIR/history" "$CONFIG_DIR"
 chmod 700 "$APP_DIR/history" "$CONFIG_DIR"
-cp "$SCRIPT_DIR/muse_app.py" "$APP_DIR/muse_app.py"
+cp "$SCRIPT_DIR/zero_voice.py" "$APP_DIR/zero_voice.py"
+# Migrate settings from the pre-rename install, if present.
+if [ ! -f "$CONFIG_DIR/env" ] && [ -f "$HOME/.config/muse-voice/env" ]; then
+    cp "$HOME/.config/muse-voice/env" "$CONFIG_DIR/env"
+    chmod 600 "$CONFIG_DIR/env"
+fi
+if [ ! -e "$APP_DIR/aquestalkpi" ] && [ -d "$HOME/muse-voice/aquestalkpi" ]; then
+    cp -R "$HOME/muse-voice/aquestalkpi" "$APP_DIR/aquestalkpi"
+fi
 echo "AquesTalk Pi is free for personal, non-commercial use."
 echo "Other use requires a licence from AQUEST:"
 echo "  https://www.a-quest.com/products/aquestalkpi.html"
@@ -37,15 +45,15 @@ if [ ! -e "$APP_DIR/aquestalkpi/bin64/aq_dic" ]; then
 fi
 chmod +x "$APP_DIR/aquestalkpi/bin64/AquesTalkPi"
 
-sudo install -D -m 0644 "$SCRIPT_DIR/muse_100.png" \
-    /usr/share/APPLaunch/share/images/muse_100.png
+sudo install -D -m 0644 "$SCRIPT_DIR/zero_voice_100.png" \
+    /usr/share/APPLaunch/share/images/zero_voice_100.png
 
-sudo tee /usr/share/APPLaunch/applications/muse.desktop >/dev/null <<EOF
+sudo tee /usr/share/APPLaunch/applications/zero-voice.desktop >/dev/null <<EOF
 [Desktop Entry]
-Name=Muse
-Exec=/usr/bin/python3 $APP_DIR/muse_app.py
+Name=Zero Voice
+Exec=/usr/bin/python3 $APP_DIR/zero_voice.py
 Terminal=false
-Icon=share/images/muse_100.png
+Icon=share/images/zero_voice_100.png
 Type=Application
 EOF
 

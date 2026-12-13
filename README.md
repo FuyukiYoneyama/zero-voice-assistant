@@ -1,6 +1,6 @@
-# Muse Voice for Cardputer Zero (unofficial)
+# Zero Voice Assistant for Cardputer Zero
 
-M5Stack Cardputer Zeroで、音声でMuse Ember 1.1と会話するための非公式アプリです。
+M5Stack Cardputer Zeroで、音声でMuse Ember 1.1と会話するための非公式アプリです。Meta、M5Stack、AQUESTとは関係ありません。
 
 SPACEキーを長押しして話し、離すと録音がMeta Model APIへ送られます。Emberが音声の聞き取りと返答生成を行い、返答はCardputer Zero上のAquesTalk Piで読み上げられます。
 
@@ -39,10 +39,10 @@ sh install.sh
 
 インストーラは次を行います。
 
-- `muse_app.py`を`~/muse-voice/`へ配置
-- アイコンを`/usr/share/APPLaunch/share/images/muse_100.png`へ配置
-- APPLaunch用`muse.desktop`を作成
-- AquesTalk Piがなければ、公式配布元からダウンロードして`~/muse-voice/aquestalkpi/`へ配置
+- `zero_voice.py`を`~/zero-voice/`へ配置
+- アイコンを`/usr/share/APPLaunch/share/images/zero_voice_100.png`へ配置
+- APPLaunch用`zero-voice.desktop`を作成
+- AquesTalk Piがなければ、公式配布元からダウンロードして`~/zero-voice/aquestalkpi/`へ配置
 
 AquesTalk Pi本体と辞書は再配布条件のため、このリポジトリには含めていません。利用条件は公式ページで確認してください。
 
@@ -53,9 +53,9 @@ AquesTalk Pi本体と辞書は再配布条件のため、このリポジトリ�
 APIキーはリポジトリやアプリ本体に入れず、Cardputer Zero上の次のファイルへ保存します。
 
 ```sh
-mkdir -p ~/.config/muse-voice
-printf 'MODEL_API_KEY=%s\n' 'YOUR_API_KEY' > ~/.config/muse-voice/env
-chmod 600 ~/.config/muse-voice/env
+mkdir -p ~/.config/zero-voice
+printf 'MODEL_API_KEY=%s\n' 'YOUR_API_KEY' > ~/.config/zero-voice/env
+chmod 600 ~/.config/zero-voice/env
 ```
 
 `YOUR_API_KEY`を利用者自身のキーに置き換えてください。キーをGitHubへコミットしないでください。コマンド履歴にキーを残したくない場合は、エディタでファイルを作成してください。
@@ -63,13 +63,13 @@ chmod 600 ~/.config/muse-voice/env
 同じファイルに、任意でアシスタント名と利用者名も設定できます。
 
 ```sh
-ASSISTANT_NAME=Muse
+ASSISTANT_NAME=アシスタント
 USER_NAME=利用者
 ```
 
 ## 使い方
 
-APPLaunchから「Muse」を起動します。
+APPLaunchから「Zero Voice」を起動します。
 
 | キー | 動作 |
 |---|---|
@@ -87,16 +87,16 @@ APPLaunchから「Muse」を起動します。
 ## データの扱い
 
 - 録音した音声は、聞き取りと返答生成のためMeta Model APIへ送信されます。録音の一時ファイルは処理後に削除されます。
-- 会話履歴と返答WAVは`~/muse-voice/history.log`と`~/muse-voice/history/`へ保存されます。履歴ディレクトリは`700`、履歴ファイルは`600`に設定されます。
-- APIキーは`~/.config/muse-voice/env`から読みます。
+- 会話履歴と返答WAVは`~/zero-voice/history.log`と`~/zero-voice/history/`へ保存されます。履歴ディレクトリは`700`、履歴ファイルは`600`に設定されます。
+- APIキーは`~/.config/zero-voice/env`から読みます。
 - 天気やニュースなど最新情報が必要な質問では、Emberの`web_search`ツールを使います。
 
 API利用料は利用者自身のアカウントに課金されます。利用前にMeta Model APIの料金と上限設定を確認してください。
 
 ## ファイル
 
-- `muse_app.py` — アプリ本体
-- `muse_100.png` — APPLaunch用アイコン
+- `zero_voice.py` — アプリ本体
+- `zero_voice_100.png` — APPLaunch用アイコン
 - `install.sh` — Cardputer Zeroへの配置とAquesTalk Pi取得
 - `env.example` — APIキー設定ファイルの例
 - `LICENSE` — MIT License
