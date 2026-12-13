@@ -80,7 +80,7 @@ def draw(state, exchange=None, recording=False, scroll=0, thinking=False):
         d.text(((W - tw) / 2, 55), "Thinking...", font=F_BIG, fill=(255, 255, 255))
         d.text((W // 2 - 55, 100), "考えています", font=F_BODY, fill=(200, 220, 255))
     else:
-        d.text((10, 6), "Zero Voice", font=F_TITLE, fill=(240, 240, 245))
+        d.text((10, 6), "Muse", font=F_TITLE, fill=(240, 240, 245))
         d.text((90, 10), state, font=F_BODY, fill=(140, 200, 255))
         y = 36
         if exchange:

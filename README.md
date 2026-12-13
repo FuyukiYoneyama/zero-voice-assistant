@@ -69,7 +69,7 @@ USER_NAME=利用者
 
 ## 使い方
 
-APPLaunchから「Zero Voice」を起動します。
+APPLaunchから「Muse」を起動します。
 
 | キー | 動作 |
 |---|---|

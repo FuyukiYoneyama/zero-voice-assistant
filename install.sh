@@ -50,7 +50,7 @@ sudo install -D -m 0644 "$SCRIPT_DIR/zero_voice_100.png" \
 
 sudo tee /usr/share/APPLaunch/applications/zero-voice.desktop >/dev/null <<EOF
 [Desktop Entry]
-Name=Zero Voice
+Name=Muse
 Exec=/usr/bin/python3 $APP_DIR/zero_voice.py
 Terminal=false
 Icon=share/images/zero_voice_100.png
