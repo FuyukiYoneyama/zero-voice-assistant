@@ -1,0 +1,12 @@
+env
+.env
+*.env
+!env.example
+history.log
+history/
+*.wav
+app_error.log
+aquestalkpi/
+aquestalkpi.tgz
+__pycache__/
+*.pyc
