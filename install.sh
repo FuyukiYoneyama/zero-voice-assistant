@@ -7,7 +7,11 @@ AQUESTALK_URL="https://www.a-quest.com/archive/package/aquestalkpi-20220207.tgz"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 mkdir -p "$APP_DIR/history" "$CONFIG_DIR"
+chmod 700 "$APP_DIR/history" "$CONFIG_DIR"
 cp "$SCRIPT_DIR/muse_app.py" "$APP_DIR/muse_app.py"
+echo "AquesTalk Pi is free for personal, non-commercial use."
+echo "Other use requires a licence from AQUEST:"
+echo "  https://www.a-quest.com/products/aquestalkpi.html"
 
 if [ ! -x "$APP_DIR/aquestalkpi/bin64/AquesTalkPi" ]; then
     echo "Downloading AquesTalk Pi from the official site..."

@@ -58,7 +58,14 @@ printf 'MODEL_API_KEY=%s\n' 'YOUR_API_KEY' > ~/.config/muse-voice/env
 chmod 600 ~/.config/muse-voice/env
 ```
 
-`YOUR_API_KEY`を利用者自身のキーに置き換えてください。キーをGitHubへコミットしないでください。
+`YOUR_API_KEY`を利用者自身のキーに置き換えてください。キーをGitHubへコミットしないでください。コマンド履歴にキーを残したくない場合は、エディタでファイルを作成してください。
+
+同じファイルに、任意でアシスタント名と利用者名も設定できます。
+
+```sh
+ASSISTANT_NAME=Muse
+USER_NAME=利用者
+```
 
 ## 使い方
 
@@ -79,8 +86,8 @@ APPLaunchから「Muse」を起動します。
 
 ## データの扱い
 
-- 録音した音声は、聞き取りと返答生成のためMeta Model APIへ送信されます。
-- 会話履歴と返答WAVは`~/muse-voice/history.log`と`~/muse-voice/history/`へ保存されます。
+- 録音した音声は、聞き取りと返答生成のためMeta Model APIへ送信されます。録音の一時ファイルは処理後に削除されます。
+- 会話履歴と返答WAVは`~/muse-voice/history.log`と`~/muse-voice/history/`へ保存されます。履歴ディレクトリは`700`、履歴ファイルは`600`に設定されます。
 - APIキーは`~/.config/muse-voice/env`から読みます。
 - 天気やニュースなど最新情報が必要な質問では、Emberの`web_search`ツールを使います。
 
@@ -101,5 +108,8 @@ MIT Licenseです。詳細は`LICENSE`を参照してください。AquesTalk Pi
 ## 注意
 
 - これは非公式アプリです。Meta、M5Stack、AQUESTの公式製品ではありません。
-- AquesTalk Piの利用条件は利用者自身で確認してください。個人の非営利利用以外ではライセンスが必要になる場合があります。
+- AquesTalk Piは個人の非営利利用では無償です。それ以外の利用ではAQUESTの使用ライセンスが必要です。利用条件は公式ページで確認してください。
+- Meta Model APIの利用規約、年齢条件、地域別利用ポリシーを確認してください。
+  - https://dev.meta.ai/legal/terms-of-service
+  - https://dev.meta.ai/legal/geographic-use-policy
 - Emberの返答やweb検索結果が常に正しいとは限りません。

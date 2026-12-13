@@ -8,8 +8,8 @@ cancels playback while playing), 4 = next history entry (cycles),
 5 = clear history, F/X = scroll, OK(Enter) = replay selected,
 8 = replay last, 6/7 = volume -/+.
 """
-import base64, json, math, os, select, struct, subprocess, time
-import urllib.request, wave
+import base64, json, math, os, select, struct, subprocess, tempfile, time
+import urllib.error, urllib.request, wave
 from PIL import Image, ImageDraw, ImageFont
 
 DEV = "/dev/input/cardputer-zero-internal"
@@ -42,15 +42,19 @@ def font(size):
 
 F_TITLE, F_BODY, F_MENU, F_BIG = font(20), font(15), font(13), font(30)
 
-def api_key():
+def config(name, default=None):
     try:
         with open(ENV_FILE, encoding="utf-8") as fh:
             for ln in fh:
-                if ln.startswith("MODEL_API_KEY="):
-                    return ln.strip().split("=", 1)[1]
+                ln = ln.strip()
+                if ln.startswith(name + "="):
+                    return ln.split("=", 1)[1].strip() or default
     except OSError:
         pass
-    return None
+    return default
+
+def api_key():
+    return config("MODEL_API_KEY")
 
 def wrap(d, text, fnt, max_w):
     text = " ".join(text.split())
@@ -113,12 +117,13 @@ def draw(state, exchange=None, recording=False, scroll=0, thinking=False):
         fh.write(buf)
 
 def beep(freq=880, dur=0.15):
-    path = "/tmp/beep.wav"
-    w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
-    w.writeframes(b"".join(struct.pack("<h", int(10000 * math.sin(2 * math.pi * freq * i / 16000)))
-                            for i in range(int(16000 * dur))))
-    w.close()
-    subprocess.run(["pw-play", path], env=ENV, capture_output=True)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = os.path.join(tmpdir, "beep.wav")
+        w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+        w.writeframes(b"".join(struct.pack("<h", int(10000 * math.sin(2 * math.pi * freq * i / 16000)))
+                                for i in range(int(16000 * dur))))
+        w.close()
+        subprocess.run(["pw-play", path], env=ENV, capture_output=True)
 
 def read_event(f):
     data = f.read(24)
@@ -164,7 +169,8 @@ def ask_ember(wav_path):
         "tools": [{"type": "web_search", "search_context_size": "low"}],
         "input": [
             {"role": "system", "content":
-             "あなたはよねむせ。米山さんの音声アシスタント。"
+             f"あなたは{config('ASSISTANT_NAME', 'Muse')}。"
+             f"{config('USER_NAME', '利用者')}の音声アシスタント。"
              "音声入力を聞き取り、まず1行目に「聞き取り:」に続けて発話の文字起こし、"
              "2行目以降に返答を書く。返答は音声で読み上げるので短く1〜3文、日本語。"
              "数字や時刻は読み上げやすい形にする。"
@@ -220,13 +226,18 @@ def speak(f, text, wav_path):
         dst.setparams(params)
         dst.writeframes(silence + frames)
     os.remove(raw)
+    os.chmod(wav_path, 0o600)
     play_wav(f, wav_path)
 
-def talk(f):
+def _talk(f, utt_path):
+    if not api_key():
+        beep(440, 0.3)
+        draw("No API key", "APIキーが設定されていません")
+        return None
     beep(880)
     draw("", recording=True)
     proc = subprocess.Popen(
-        ["pw-record", "--rate", "16000", "--channels", "1", "/tmp/utt.wav"],
+        ["pw-record", "--rate", "16000", "--channels", "1", utt_path],
         env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     start = time.time()
     try:
@@ -251,8 +262,13 @@ def talk(f):
     last_err = None
     for attempt in range(3):
         try:
-            utterance, reply = ask_ember("/tmp/utt.wav")
+            utterance, reply = ask_ember(utt_path)
             break
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+            time.sleep(1)
         except Exception as e:
             last_err = e
             time.sleep(1)
@@ -263,15 +279,25 @@ def talk(f):
     if not reply:
         reply = "聞こえました。"
     exchange = f"{utterance} → {reply}" if utterance else reply
+    exchange = " ".join(exchange.split())
     draw("Speaking", exchange)
-    os.makedirs(HIST_DIR, exist_ok=True)
+    os.makedirs(HIST_DIR, mode=0o700, exist_ok=True)
+    os.chmod(HIST_DIR, 0o700)
     idx = len(history())
     wav_path = os.path.join(HIST_DIR, f"{idx}.wav")
     speak(f, reply, wav_path)
-    with open(HIST, "a", encoding="utf-8") as fh:
+    fd = os.open(HIST, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a", encoding="utf-8") as fh:
         fh.write(exchange + "\n")
+    os.chmod(HIST, 0o600)
     draw("Ready", exchange)
     return exchange
+
+def talk(f):
+    # The raw recording lives in a private temporary directory and is
+    # deleted on every exit path, including errors.
+    with tempfile.TemporaryDirectory() as tmpdir:
+        return _talk(f, os.path.join(tmpdir, "utt.wav"))
 
 def main():
     hist = history()
@@ -292,6 +318,8 @@ def main():
                     scroll = 0
                 draw(f"履歴 {sel + 1}/{len(hist)}", hist[sel] if hist else None)
             elif code == KEY["5"]:  # clear history
+                if os.path.exists("/tmp/utt.wav"):  # legacy fixed path
+                    os.remove("/tmp/utt.wav")
                 if os.path.exists(HIST):
                     os.remove(HIST)
                 if os.path.isdir(HIST_DIR):
